@@ -34,6 +34,8 @@ button.main{background:#b3141c;border-color:#b3141c;color:#fff}
 .hide{display:none}
 blockquote{margin:16px 0;padding:22px 16px;border:3px solid var(--line);border-radius:16px;background:var(--card);font:22px/1.5 Georgia,serif}
 #s3 #gambar{width:100%;max-width:270px;height:auto;padding:0;background:#fff;border:1px solid var(--line)}
+#doa{box-sizing:border-box;width:90%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+#ikut{width:22px;height:22px;vertical-align:middle}
 #nama{font:inherit;width:80%;max-width:300px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
 a{color:inherit}
 </style></head><body>
@@ -57,6 +59,8 @@ a{color:inherit}
 <p>Susunan Anda benar. Inilah ayat emas Anda:</p>
 <blockquote id="hasil"></blockquote>
 <p><label for="nama">Nama Anda (boleh dikosongkan)</label><br><input id="nama" maxlength="30" autocomplete="name"></p>
+<p><label for="doa">Harapan &amp; doa Anda</label><br><textarea id="doa" maxlength="220" rows="4"></textarea></p>
+<p><label><input type="checkbox" id="ikut"> Tampilkan harapan &amp; doa di gambar</label><br><small>Tidak dikirim ke mana pun. Jika dicentang, orang yang melihat gambar bisa membacanya.</small></p>
 <img id="gambar" alt="Gambar ayat emas untuk dibagikan">
 <p>Untuk menyimpan, tekan lama gambar di atas.</p>
 <button id="bagi" class="main">Bagikan gambar</button><button id="salin">Salin @gbiebenhaezer.pwt</button>
@@ -122,20 +126,25 @@ function buat(){
  g.fillStyle=gb;g.fillRect(0,1150,1080,150);g.fillStyle="rgba(18,1,3,.85)";g.fillRect(0,1300,1080,620);
  var w=380,h=w*logo.naturalHeight/logo.naturalWidth;g.drawImage(logo,350,130,w,h);
  g.textAlign="center";g.textBaseline="middle";
- var isi=ans.slice(0,-1).join(" "),u=76,bb;
- do{g.font=u+"px Georgia,serif";bb=baris(g,isi,900);u-=4}while(bb.length*(u+4)*1.35>390&&u>28);
- var t=(u+4)*1.35,y=1420-(bb.length-1)*t/2;
- g.fillStyle="#fff";bb.forEach(function(q,i){g.fillText(q,540,y+i*t,940)});
- g.fillStyle="#ffd36b";g.font="bold 54px Georgia,serif";g.fillText(ans[ans.length-1],540,1662,900);
+ function muat(teks,cy,tinggi,u){var bb;
+  do{g.font=u+"px Georgia,serif";bb=baris(g,teks,860);u-=2}while(bb.length*(u+2)*1.35>tinggi&&u>24);
+  var t=(u+2)*1.35,y=cy-(bb.length-1)*t/2;g.fillStyle="#fff";bb.forEach(function(q,i){g.fillText(q,540,y+i*t,900)})}
+ function kotak(y,tg){g.fillStyle="rgba(18,1,3,.82)";g.fillRect(70,y,940,tg);g.strokeStyle="#c99532";g.lineWidth=5;g.strokeRect(70,y,940,tg)}
+ function alamat(y){g.fillStyle="#ffd36b";g.font="bold 50px Georgia,serif";g.fillText(ans[ans.length-1],540,y,880)}
+ var isi=ans.slice(0,-1).join(" "),doa=$("ikut").checked?$("doa").value.trim():"";
+ if(doa){
+  kotak(330,760);muat(isi,670,580,68);alamat(1030);
+  kotak(1140,500);g.fillStyle="#ffd36b";g.font="bold 46px Georgia,serif";g.fillText("Harapan & Doa",540,1205);muat(doa,1430,350,52);
+ }else{muat(isi,1420,390,76);alamat(1662)}
  g.fillStyle="#fff";g.font="44px Arial,sans-serif";
- var n=$("nama").value.trim();if(n)g.fillText(n,540,1745,900);
+ var n=$("nama").value.trim();if(n)g.fillText(n,540,1725,900);
  g.fillStyle="#e2ae45";g.font="38px Arial,sans-serif";g.fillText("@gbiebenhaezer.pwt",540,1825,900);
  var url=c.toDataURL("image/png");$("gambar").src=url;
  var bin=atob(url.split(",")[1]),a=new Uint8Array(bin.length);
  for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
  try{berkas=new File([a],"ayat-emas.png",{type:"image/png"})}catch(e){berkas=null}}
 logo.addEventListener("load",buat);
-var tunda;$("nama").oninput=function(){clearTimeout(tunda);tunda=setTimeout(buat,400)};
+var tunda;$("nama").oninput=$("doa").oninput=$("ikut").onchange=function(){berkas=null;clearTimeout(tunda);tunda=setTimeout(buat,400)};
 function info(t){$("info").textContent=t}
 $("bagi").onclick=function(){
  var gagal="Tombol bagikan tidak didukung di sini. Tekan lama gambar untuk menyimpannya.";
