@@ -156,7 +156,7 @@ $("salin").onclick=function(){
  navigator.clipboard.writeText(t).then(function(){info("Akun disalin.")},gagal)};
 function mulai(){
  // Tahap 2: nomor ayat diminta ke Google Apps Script, acak lokal jadi cadangan.
- if(!AYAT[data.n]){data.n=Math.floor(Math.random()*AYAT.length);save()}
+ var n;do{n=Math.floor(Math.random()*AYAT.length)}while(n===data.n);data.n=n;save();
  ans=AYAT[data.n];var isi=ans.slice(0,-1);pool=acak(isi.slice());pick=isi.map(function(){return null});
  $("alamat").textContent=ans[ans.length-1];
  if(pool.join("|")===isi.join("|"))pool.reverse();
@@ -172,6 +172,6 @@ $("hint").onclick=function(){
  pick[i]=w;pesan("");draw();cek()};
 load();
 if(location.hash==="#uji"){$("ulang").className="";$("ulang").onclick=function(){data={};save();location.reload()}}
-if(data.ok&&AYAT[data.n]){ans=AYAT[data.n];done()}
+data.ok=false;
 })();
 </script></body></html>
